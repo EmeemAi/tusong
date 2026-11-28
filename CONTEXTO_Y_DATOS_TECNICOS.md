@@ -96,5 +96,19 @@ Para no hacer perder tiempo al usuario con bucles técnicos innecesarios:
   * **Finalización programada:** Martes 24/11/2026 a las 23:59 hs (`2026-11-25T02:59:59+0000`).
 * **Creativo:** ID `1460424559598234` (Reutiliza el post oficial `584160754786937_122183780510822317` con sus 207 likes acumulados y copy corto).
   * **Botón de Acción (CTA):** `WHATSAPP_MESSAGE` ("Enviar mensaje de WhatsApp").
-* **Anuncio:** `[TuSong] Anuncio Video Reel - Argentina (WhatsApp)` — ID: `52773247530090` (`ACTIVE`).
+* **Anuncio:** `[TuSong] Anuncio Video Reel - Argentina (WhatsApp)` — ID: `52773247530090` *(Eliminado el 28/11/2026 para desbloquear edición de texto; gasto final de la campaña: $5.064,47 ARS, PAUSED)*.
+
+---
+
+## 9. Nueva Campaña Web Argentina — Tráfico ABC1 a Vercel (Lanzada el 28/11/2026)
+* **Objetivo:** `OUTCOME_TRAFFIC` (`LANDING_PAGE_VIEWS` directo a `https://tusong.vercel.app/landing/`).
+* **Campaña:** `[TuSong] Validacion AR - Web $14.750 (ABC1 25-45)` — ID: `52774981462090` (`ACTIVE`).
+* **Conjunto de Anuncios:** `[TuSong] AR 25-45 ABC1 Ocasiones - IG & FB Web` — ID: `52774981463090` (`ACTIVE`).
+  * **Segmentación estricta (3 capas AND + `advantage_audience: 0`):** Argentina (`AR`), **25–45 años**, **IG (Reels, Stories, Feed) + FB (Reels, Feed)** sin Audience Network.
+  * **Capa 1 (Motivos urgentes):** Aniversario 30d, Cumpleaños amigos 7d, Recién casados/comprometidos, Regalos personalizados.
+  * **Capa 2 (Poder adquisitivo):** Viajeros internacionales frecuentes, iPhone/iOS, Mac OS X, Usuarios de pagos en Facebook (90d).
+  * **Capa 3 (Compradores):** Compradores que interactuaron.
+  * **Presupuesto Total (`lifetime_budget`):** `$6.200 ARS` netos (`620000` centavos) -> **~$9.920 ARS finales con impuestos**, finalizando automáticamente el `2026-12-01T19:30:47+0000` (16:30 hs Argentina).
+* **Creativo:** ID `2132764267606010` (`object_story_id: 584160754786937_122183780510822317`, botón `LEARN_MORE` a `https://tusong.vercel.app/landing/`).
+* **Anuncio:** `[TuSong] Anuncio Reel AR - Web ($14.750)` — ID: `52774981469290` (`ACTIVE`).
 

@@ -330,13 +330,19 @@
 
       const originalBtnText = els.mpDirectBtn.textContent;
       els.mpDirectBtn.disabled = true;
-      els.mpDirectBtn.textContent = "⏳ Guardando ficha y abriendo Mercado Pago...";
+      els.mpDirectBtn.textContent = "⏳ Guardando tu historia...";
+      showStatus(
+        "✓ ¡Recibimos tu historia! Te llevamos a Mercado Pago. Apenas abones, preparamos tu canción y te la enviamos en menos de 24 hs.",
+        false
+      );
 
       await submitOrderToWebhook("AR_MERCADOPAGO_INITIATED");
 
       if (cfg.mercadoPagoUrl) {
-        showStatus(`¡Ficha enviada! Redirigiendo a Mercado Pago (${priceText})...`, false);
-        window.location.href = cfg.mercadoPagoUrl;
+        els.mpDirectBtn.textContent = "✓ Ficha enviada · Abriendo Mercado Pago...";
+        setTimeout(() => {
+          window.location.href = cfg.mercadoPagoUrl;
+        }, 900);
         return;
       }
 
