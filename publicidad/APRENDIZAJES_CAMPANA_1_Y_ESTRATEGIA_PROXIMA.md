@@ -58,6 +58,16 @@ Las canciones personalizadas son compras reactivas a una fecha emocional. Segmen
 
 ## 4. Oferta y Modelo Económico (España / Internacional)
 
-* **Precio Gancho:** **19 € / 19 USD** (compra impulsiva, precio de dos cafés).
-* **Cobro:** 100% por adelantado en la web con garantía de satisfacción (revisión gratuita si lo requiere).
+* **Precio Gancho:** **18 € / $18 USD** (precio calculado, mayor valor percibido que `.99`).
+* **Destino obligatorio en España:** **Enlace directo a la Web (NUNCA WhatsApp ni Messenger)**. El comprador español paga directo online; además un WhatsApp con prefijo `+54` (Argentina) genera desconfianza inmediata.
+* **Pasarela:** **PayPal Business (con segundo Gmail aparte)**, **Gumroad** o **Hotmart** para habilitar pago con Tarjeta Visa/Mastercard y Apple Pay sin exigir cuenta PayPal.
 * **Entrega:** En menos de 24 horas por correo electrónico en formato MP3 HD con letra adjunta.
+
+---
+
+## 5. Recordatorio Agendado — Domingo 29/11/2026 (20:30 hs ARG)
+
+* **Cierre de Micro-Test Argentina:** La campaña `52774981462090` (`$2.000 ARS` netos, público ABC1 25–45) finaliza automáticamente el **domingo 29/11 a las ~20:25 hs**.
+* **Checklist al revisar mañana:**
+  1. Consultar métricas finales (`impresiones`, `visitas a landing`, `CTR`, `CPC`) y revisar si entraron filas en Google Sheets o cobros en Mercado Pago.
+  2. Si se avanza con **España**, adaptar el texto de la landing a `tú` + `18 €`, conectar pasarela de tarjeta internacional (segundo PayPal Business o Gumroad) y lanzar campaña hacia `https://tusong.vercel.app/landing/`.

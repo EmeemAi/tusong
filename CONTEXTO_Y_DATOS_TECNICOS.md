@@ -108,7 +108,19 @@ Para no hacer perder tiempo al usuario con bucles técnicos innecesarios:
   * **Capa 1 (Motivos urgentes):** Aniversario 30d, Cumpleaños amigos 7d, Recién casados/comprometidos, Regalos personalizados.
   * **Capa 2 (Poder adquisitivo):** Viajeros internacionales frecuentes, iPhone/iOS, Mac OS X, Usuarios de pagos en Facebook (90d).
   * **Capa 3 (Compradores):** Compradores que interactuaron.
-  * **Presupuesto Total (`lifetime_budget`):** `$6.200 ARS` netos (`620000` centavos) -> **~$9.920 ARS finales con impuestos**, finalizando automáticamente el `2026-12-01T19:30:47+0000` (16:30 hs Argentina).
+  * **Presupuesto Total (`lifetime_budget`):** Reducido el 28/11 a **`$2.000 ARS`** netos (`200000` centavos) -> **~$3.200 ARS finales con impuestos**, finalizando automáticamente el **domingo 29/11/2026 a las ~20:25 hs Argentina** (`2026-11-29T15:25:17-0800`).
+* **Web en producción (Vercel):** `https://tusong.vercel.app/landing/` y confirmación `https://tusong.vercel.app/landing/gracias.html`.
+* **Registro de pedidos:** Google Apps Script Web App (`AKfycbw9GgPA6MynRjRERiMAxPrxx6V4luwTO1YImXVFHSz1zGzkoRPXhssT76l62Toyflg8cw`) guardando en Google Sheets + aviso a `dario.delreal@gmail.com`. Link Mercado Pago (`$14.750`): `https://mpago.la/1qwW21M`.
 * **Creativo:** ID `2132764267606010` (`object_story_id: 584160754786937_122183780510822317`, botón `LEARN_MORE` a `https://tusong.vercel.app/landing/`).
 * **Anuncio:** `[TuSong] Anuncio Reel AR - Web ($14.750)` — ID: `52774981469290` (`ACTIVE`).
+
+---
+
+## 10. Recordatorio Próximo Paso (Domingo 29/11/2026 — España)
+* Al finalizar la micro-prueba de `$2.000 ARS` en Argentina (29/11 ~20:25 hs ARG), revisar métricas finales en Meta Ads (`52774981462090`) y Google Sheets.
+* Si se decide lanzar en **España (`ES`)**:
+  * **Destino obligatorio:** **Enlace directo a la página web** (NO a WhatsApp ni Messenger; los españoles no compran por chat y el prefijo `+54` genera desconfianza).
+  * **Precio:** `18 €` (idioma español neutro/España: *"tú / cuéntanos"*).
+  * **Pasarela de pago:** Crear cuenta **PayPal Business aparte con un segundo Gmail** (sin tocar la cuenta Personal) o usar **Gumroad / Hotmart** para aceptar Tarjeta Visa/Mastercard y Apple Pay directo en la web.
+  * **Anuncio:** Mismo Reel (`1604367265039030`), edad 25–45, público ABC1 + ocasiones/regalos, objetivo Tráfico/Conversiones a la web.
 
