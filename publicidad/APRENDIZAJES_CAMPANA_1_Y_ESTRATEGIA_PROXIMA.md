@@ -68,6 +68,7 @@ Las canciones personalizadas son compras reactivas a una fecha emocional. Segmen
 ## 5. Recordatorio Agendado — Domingo 29/11/2026 (20:30 hs ARG)
 
 * **Cierre de Micro-Test Argentina:** La campaña `52774981462090` (`$2.000 ARS` netos, público ABC1 25–45) finaliza automáticamente el **domingo 29/11 a las ~20:25 hs**.
-* **Checklist al revisar mañana:**
-  1. Consultar métricas finales (`impresiones`, `visitas a landing`, `CTR`, `CPC`) y revisar si entraron filas en Google Sheets o cobros en Mercado Pago.
-  2. Si se avanza con **España**, adaptar el texto de la landing a `tú` + `18 €`, conectar pasarela de tarjeta internacional (segundo PayPal Business o Gumroad) y lanzar campaña hacia `https://tusong.vercel.app/landing/`.
+* **Checklist al revisar mañana / antes de lanzar en España:**
+  1. **⚠️ CORREGIR INSTAGRAM (`cvpro`):** La página de Facebook `TuSong` sigue mostrando los anuncios en Instagram bajo la cuenta vieja `cvpro` (de *CV Profesional*). Antes de volver a pautar en IG, **desvincular esa cuenta vieja de IG** o cambiarle nombre, usuario, bio y foto a `TuSong`.
+  2. Consultar métricas finales (`impresiones`, `visitas a landing`, `CTR`, `CPC`) de la prueba Argentina (`52774981462090`: 47 visitas reales a landing, $1.910,57 ARS gastados a las 19:17, 0 formularios/ventas).
+  3. Si se avanza con **España**, adaptar el texto de la landing a `tú` + `18 €`, conectar pasarela de tarjeta internacional (segundo PayPal Business o Gumroad) y lanzar campaña hacia `https://tusong.vercel.app/landing/`.

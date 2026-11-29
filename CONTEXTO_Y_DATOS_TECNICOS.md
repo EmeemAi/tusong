@@ -9,6 +9,7 @@ Este documento registra todos los identificadores reales y hallazgos técnicos c
 * **Page ID:** `584160754786937`
 * **Estado:** Cambio de nombre aprobado y activo en Meta.
 * **Notas sobre el muro anterior:** Contenía 5 publicaciones antiguas de 2025 sobre diseño de currículums (por ejemplo, post ID `584160754786937_122136387608822317`) que deben limpiarse/ocultarse desde Facebook ("Administrar publicaciones") antes de lanzar tráfico pago.
+* **⚠️ CUENTA DE INSTAGRAM VINCULADA (`cvpro` · ID `17841473621010696`):** Al mostrar anuncios en Instagram, el creativo (`2132764267606010`) tomó automáticamente el perfil viejo de Instagram `instagram_user_id: 17841473621010696` (`cvpro`, de la época de `CV Profesional`). **ANTES de volver a pautar en Instagram**, es obligatorio desvincular esa cuenta desde Configuración de la Página de Facebook / Business Suite (o cambiarle el nombre, usuario, bio y foto a `TuSong`), o bien desactivar las ubicaciones de Instagram si no se quiere usar IG.
 * **Avatar y Portada:** En `assets/` se encuentran el logo oficial nuevo (`TuSong_Logo_Oficial.jpeg` y `TuSong_Logo_Oficial_HD.jfif`) y las versiones alternativas generadas anteriormente.
 
 ---
