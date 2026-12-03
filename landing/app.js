@@ -12,6 +12,7 @@
 
   // --- Audio & Video Coordination ---
   const heroVideo = document.getElementById("heroVideo");
+  const reelUnmuteBtn = document.getElementById("reelUnmuteBtn");
   const audioPlayers = ["demo1", "demo2", "demo3", "demo4"].map((id) => ({
     id,
     audio: document.getElementById(`audio-${id}`),
@@ -30,7 +31,27 @@
   }
 
   if (heroVideo) {
-    heroVideo.addEventListener("play", () => pauseAllAudio(null));
+    heroVideo.addEventListener("play", () => {
+      if (!heroVideo.muted) pauseAllAudio(null);
+    });
+    heroVideo.addEventListener("volumechange", () => {
+      if (!heroVideo.muted && reelUnmuteBtn) {
+        reelUnmuteBtn.classList.add("hidden");
+        pauseAllAudio(null);
+      } else if (heroVideo.muted && reelUnmuteBtn) {
+        reelUnmuteBtn.classList.remove("hidden");
+      }
+    });
+  }
+
+  if (reelUnmuteBtn && heroVideo) {
+    reelUnmuteBtn.addEventListener("click", () => {
+      pauseAllAudio(null);
+      heroVideo.muted = false;
+      heroVideo.currentTime = 0;
+      heroVideo.play().catch(() => {});
+      reelUnmuteBtn.classList.add("hidden");
+    });
   }
 
   audioPlayers.forEach((p) => {
