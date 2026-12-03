@@ -129,6 +129,7 @@
 
     paypalDirectBtn: document.getElementById("paypalDirectBtn"),
     paypalContainer: document.getElementById("paypal-button-container"),
+    sendChatBtn: document.getElementById("sendChatBtn"),
     checkoutStatus: document.getElementById("checkoutStatus"),
   };
 
@@ -497,6 +498,23 @@
     });
   }
 
+  if (els.sendChatBtn) {
+    els.sendChatBtn.addEventListener("click", () => {
+      const pack = getSelectedPack();
+      const total = getTotalAmount();
+      const rec = els.recipientName.value.trim();
+      const story = buildStoryText();
+      const lines = [
+        `¡Hola TuSong! 👋 Tengo una consulta antes de finalizar mi pedido (${pack.name} · ${total} €):`,
+      ];
+      if (rec) lines.push(`• Para: ${rec} (${state.occasion})`);
+      lines.push(`• Estilo: ${state.style} (${state.voice})`);
+      if (story) lines.push(`• Detalles: ${story}`);
+      const waNum = cfg.whatsappNumber || "5491178130971";
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+    });
+  }
+
   // --- Floating Assistant Drawer ---
   const fab = document.getElementById("assistantFab");
   const drawer = document.getElementById("assistantDrawer");
@@ -521,6 +539,7 @@
         packs: `Tienes 3 opciones: <strong>Pack Esencial (18 €)</strong>, <strong>Pack Regalo (27 €, con 2 versiones y tarjeta PDF)</strong> y <strong>Pack VIP con Video (48 €)</strong>.`,
         tiempo: `La entrega estándar es de <strong>24 a 48 horas</strong>. Si tienes prisa, en el paso 4 puedes añadir <strong>Entrega Express (&lt; 24 hs) por +9 €</strong>.`,
         entrega: `Te enviamos todo directamente a tu correo electrónico en formato MP3 HD listo para escuchar, descargar y dedicar.`,
+        hablar: `¡Claro! Toca el botón de abajo para abrir nuestro chat directo por WhatsApp.`,
       };
 
       const userMsg = document.createElement("div");
@@ -532,6 +551,18 @@
       botMsg.className = "msg-bubble msg-bot";
       botMsg.innerHTML = answers[key] || "Completa los 5 pasos arriba y al final verás tu resumen.";
       messagesBox.appendChild(botMsg);
+
+      if (key === "hablar") {
+        const waNum = cfg.whatsappNumber || "5491178130971";
+        const linkBtn = document.createElement("a");
+        linkBtn.href = `https://wa.me/${waNum}?text=${encodeURIComponent("¡Hola TuSong! Tengo una consulta sobre mi canción personalizada.")}`;
+        linkBtn.target = "_blank";
+        linkBtn.rel = "noopener";
+        linkBtn.className = "btn btn-primary btn-sm";
+        linkBtn.style.marginTop = "4px";
+        linkBtn.textContent = "Abrir WhatsApp ↗";
+        messagesBox.appendChild(linkBtn);
+      }
 
       messagesBox.scrollTop = messagesBox.scrollHeight;
     });
