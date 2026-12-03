@@ -103,7 +103,9 @@
     voiceBtns: document.querySelectorAll("#voiceChips .chip-btn"),
     recipientName: document.getElementById("recipientName"),
     senderName: document.getElementById("senderName"),
+    nickname: document.getElementById("nickname"),
     memories: document.getElementById("memories"),
+    dedication: document.getElementById("dedication"),
     fillExampleBtn: document.getElementById("fillExampleBtn"),
 
     packsGrid: document.getElementById("packsGrid"),
@@ -322,10 +324,14 @@
 
   if (els.fillExampleBtn) {
     els.fillExampleBtn.addEventListener("click", () => {
-      if (!els.recipientName.value.trim()) els.recipientName.value = "Laura (mi pareja)";
+      if (!els.recipientName.value.trim()) els.recipientName.value = "Laura";
       if (!els.senderName.value.trim()) els.senderName.value = "Carlos";
+      if (els.nickname) els.nickname.value = "Mi pequeña";
       els.memories.value =
-        "Nos conocimos en Madrid bajo la lluvia hace 4 años, la llamo 'Mi pequeña', siempre cantamos en el coche rumbo a la playa y desayunamos café juntos los domingos.";
+        "Nos conocimos en Madrid bajo la lluvia hace 4 años, siempre cantamos en el coche rumbo a la playa y desayunamos café juntos los domingos.";
+      if (els.dedication) {
+        els.dedication.value = "Gracias por estos 4 años maravillosos, quiero caminar toda la vida a tu lado.";
+      }
       clearStepErrors();
       syncFinalSummary();
     });
@@ -343,11 +349,24 @@
     return true;
   }
 
-  function getOrderPayload(statusTag) {
+  function buildStoryText() {
+    const nick = els.nickname ? els.nickname.value.trim() : "";
+    const mem = els.memories.value.trim();
+    const ded = els.dedication ? els.dedication.value.trim() : "";
+
+    const parts = [];
+    if (nick) parts.push(`Apodo: ${nick}`);
+    if (mem) parts.push(`Historia: ${mem}`);
+    if (ded) parts.push(`Mensaje final: ${ded}`);
+    return parts.join(" | ");
+  }
+
+  function getOrderPayload(statusTag, paymentId) {
     const pack = getSelectedPack();
     const total = getTotalAmount();
     return {
-      status: statusTag || "ES_CHECKOUT_INITIATED",
+      status: statusTag || "ES_PAID",
+      paymentId: paymentId || "",
       country: "ES",
       currency: "EUR",
       price: `${total} €`,
@@ -358,15 +377,15 @@
       sender: els.senderName.value.trim(),
       style: state.style,
       voice: state.voice,
-      memories: els.memories.value.trim(),
+      memories: buildStoryText(),
       email: els.clientEmail.value.trim(),
       whatsapp: els.clientWhatsapp.value.trim(),
       createdAt: new Date().toISOString(),
     };
   }
 
-  function submitOrderToWebhook(statusTag) {
-    const payload = getOrderPayload(statusTag);
+  function submitOrderToWebhook(statusTag, paymentId) {
+    const payload = getOrderPayload(statusTag, paymentId);
     try {
       localStorage.setItem("tusong_last_order", JSON.stringify(payload));
     } catch (_) {}
@@ -387,7 +406,7 @@
 
     return Promise.race([
       req,
-      new Promise((resolve) => setTimeout(resolve, 1400)),
+      new Promise((resolve) => setTimeout(resolve, 1800)),
     ]);
   }
 
@@ -403,7 +422,7 @@
     els.checkoutStatus.classList.add("show");
   }
 
-  // --- PayPal SDK (Embedded Card + PayPal) OR Direct Link ---
+  // --- PayPal SDK (Embedded Card + PayPal) — Sends order ONLY after payment capture ---
   let paypalSdkLoaded = false;
 
   function mountPayPalButtonsIfConfigured() {
@@ -421,7 +440,6 @@
           style: { layout: "vertical", shape: "pill", label: "pay" },
           onClick: (data, actions) => {
             if (!validateFinalStep()) return actions.reject();
-            submitOrderToWebhook("ES_PAYPAL_INITIATED");
             return actions.resolve();
           },
           createOrder: (data, actions) => {
@@ -437,8 +455,10 @@
             });
           },
           onApprove: (data, actions) => {
-            return actions.order.capture().then(() => {
-              submitOrderToWebhook("ES_PAID_PAYPAL");
+            return actions.order.capture().then(async (details) => {
+              const txId = (details && details.id) || (data && data.orderID) || "";
+              showStatus("✓ ¡Pago confirmado! Registrando tu pedido...", false);
+              await submitOrderToWebhook(`PAGADO_PAYPAL (${txId})`, txId);
               window.location.href = "gracias.html";
             });
           },
@@ -452,39 +472,24 @@
   }
 
   if (els.paypalDirectBtn) {
-    els.paypalDirectBtn.addEventListener("click", async () => {
+    els.paypalDirectBtn.addEventListener("click", () => {
       if (!validateFinalStep()) return;
 
       const total = getTotalAmount();
-      const pack = getSelectedPack();
-      const origText = els.paypalDirectBtn.textContent;
-      els.paypalDirectBtn.disabled = true;
-      els.paypalDirectBtn.textContent = "⏳ Guardando tu historia...";
-
-      showStatus(
-        `✓ ¡Historia registrada! Preparando pasarela segura por ${total} € (${pack.name})...`,
-        false
-      );
-
-      await submitOrderToWebhook("ES_CHECKOUT_CLICKED");
-
       const customUrl = cfg.checkoutUrls && cfg.checkoutUrls[String(total)];
       if (customUrl) {
-        window.location.href = customUrl;
+        window.open(customUrl, "_blank", "noopener");
         return;
       }
 
       if (cfg.paypalMeUsername) {
-        window.location.href = `https://paypal.me/${cfg.paypalMeUsername}/${total}EUR`;
+        window.open(`https://paypal.me/${cfg.paypalMeUsername}/${total}EUR`, "_blank", "noopener");
         return;
       }
 
-      // Fallback when payment gateway isn't connected yet
-      els.paypalDirectBtn.disabled = false;
-      els.paypalDirectBtn.textContent = origText;
       showStatus(
-        "✓ ¡Tu pedido se guardó correctamente! En breve habilitamos el cobro directo o te enviamos el enlace seguro por correo.",
-        false
+        "Falta conectar el Client ID de PayPal en config.js para mostrar aquí dentro el formulario incrustado de Tarjeta y PayPal. El pedido solo se enviará una vez confirmado el pago.",
+        true
       );
     });
   }

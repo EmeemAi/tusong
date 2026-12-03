@@ -250,22 +250,41 @@
                 </div>
               </div>
 
-              <!-- Step 3: Story -->
+              <!-- Step 3: Story (Guided without overwhelming) -->
               <div class="step-pane" data-step="3">
-                <h3 class="step-question">Cuéntanos vuestra historia y recuerdos</h3>
+                <h3 class="step-question">Cuéntanos los detalles de tu dedicatoria</h3>
                 <p class="step-hint">
-                  No necesitas escribir rimas: basta con apodos cariñosos, cómo os conocisteis, anécdotas o lo que quieres decirle.
+                  Responde estas 3 preguntas breves para que la letra suene auténtica y emocional (no hace falta escribir mucho):
                 </p>
                 <div class="inspiration-bar">
                   <span>¿Necesitas inspiración rápida?</span>
-                  <button type="button" class="inspiration-btn" id="fillExampleBtn">✨ Insertar ejemplo</button>
+                  <button type="button" class="inspiration-btn" id="fillExampleBtn">✨ Ver ejemplo completo</button>
                 </div>
+
                 <div class="field">
-                  <label for="memories">Recuerdos, apodos o detalles especiales *</label>
+                  <label for="nickname">1. ¿Tiene algún apodo cariñoso o cómo la/lo llamas?</label>
+                  <input
+                    id="nickname"
+                    type="text"
+                    placeholder="Ej. 'Mi pequeña', 'Gordi', 'Campeón', 'Mamá'..."
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="memories">2. ¿Qué historia, lugar o recuerdo especial no puede faltar? *</label>
                   <textarea
                     id="memories"
-                    placeholder="Ej. Nos conocimos en Madrid bajo la lluvia hace 4 años, la llamo 'Mi pequeña', siempre cantamos en el coche rumbo a la playa..."
+                    placeholder="Ej. Nos conocimos en Madrid bajo la lluvia hace 4 años, nos encanta viajar en coche cantando y el café de los domingos..."
                   ></textarea>
+                </div>
+
+                <div class="field" style="margin-bottom:0;">
+                  <label for="dedication">3. ¿Qué mensaje o deseo final quieres decirle en el estribillo?</label>
+                  <input
+                    id="dedication"
+                    type="text"
+                    placeholder="Ej. Gracias por estos años, quiero caminar toda la vida contigo."
+                  />
                 </div>
 
                 <div class="step-inline-error" id="errStep3"></div>
