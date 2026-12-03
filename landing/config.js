@@ -1,25 +1,77 @@
 /**
- * Configuración de TuSong — Argentina (ARS)
- * Modelo de cobro previo por Mercado Pago antes de iniciar la producción.
+ * Configuración de TuSong — España (EUR)
+ * Modelo de 3 Packs (Efecto Ancla) + Plus Entrega Express (< 24 hs).
  */
 window.TUSONG_CONFIG = {
   brandName: "TuSong",
-  country: "AR",
-  currency: "ARS",
+  country: "ES",
+  currency: "EUR",
+  currencySymbol: "€",
 
-  // Precio exacto calculado (mayor valor percibido)
-  priceDisplay: "$14.750",
-  priceOldDisplay: "",
-  numericAmount: "14750",
+  // 3 Packs estratégicos (Precios exactos en Euros)
+  packs: {
+    esencial: {
+      id: "esencial",
+      name: "Pack Esencial",
+      badge: "",
+      price: 18,
+      delivery: "24–48 horas",
+      features: [
+        "1 canción completa personalizada (MP3 HD)",
+        "Letra original incluida en PDF",
+        "Entrega digital por email en 24–48 hs",
+      ],
+    },
+    regalo: {
+      id: "regalo",
+      name: "Pack Regalo",
+      badge: "Más elegido",
+      price: 27,
+      delivery: "24–48 horas",
+      features: [
+        "2 versiones musicales distintas (ej. Pop + Acústica)",
+        "Tarjeta dedicatoria ilustrada en PDF para regalar",
+        "MP3 HD + Letra personalizada completa",
+      ],
+    },
+    vip: {
+      id: "vip",
+      name: "Pack VIP Estudio",
+      badge: "Todo incluido",
+      price: 48,
+      delivery: "Prioritaria",
+      features: [
+        "2 versiones musicales + Pista Instrumental (Karaoke)",
+        "Video vertical (Reel/Lyric) listo para emocionar y compartir",
+        "Portada de álbum + Tarjeta PDF dedicatoria",
+      ],
+    },
+  },
 
-  // Link de Pago de Mercado Pago ($14.750 ARS)
-  mercadoPagoUrl: "https://mpago.la/1qwW21M",
-  aliasMercadoPago: "tusong.oficial",
+  // Plus adicional por Entrega Express en menos de 24 horas
+  expressAddon: {
+    enabled: true,
+    label: "Entrega Express (< 24 hs)",
+    description: "Prioridad máxima en estudio: la recibes en menos de 24 horas (ideal si tu fecha es mañana).",
+    price: 9,
+  },
 
-  // Google Apps Script Web App (guarda fila en Google Sheets y avisa a dario.delreal@gmail.com)
+  // --- Pasarela de Pago Internacional (España / Europa) ---
+  // Opción 1 (Recomendada): Client ID de PayPal Empresas (habilita Tarjeta Visa/Mastercard + PayPal + Apple Pay embebidos)
+  paypalClientId: "",
+
+  // Opción 2: Usuario de PayPal.me (ej. "tusonges" -> genera https://paypal.me/tusonges/27EUR)
+  paypalMeUsername: "",
+
+  // Opción 3: Links externos por total o checkout (ej. Gumroad / Stripe / PayPal Payment Links)
+  checkoutUrls: {
+    // Ejemplo: "18": "https://...", "27": "https://..."
+  },
+
+  // Registro en Google Sheets + aviso a Gmail (Google Apps Script)
   orderWebhookUrl: "https://script.google.com/macros/s/AKfycbw9GgPA6MynRjRERiMAxPrxx6V4luwTO1YImXVFHSz1zGzkoRPXhssT76l62Toyflg8cw/exec",
 
-  // WhatsApp Business oficial para consultas o entrega
+  // Soporte opcional
   whatsappNumber: "5491178130971",
   deliveryEmail: "pedidos@tusong.com",
 };

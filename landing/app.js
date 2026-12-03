@@ -1,5 +1,7 @@
 (function () {
   const cfg = window.TUSONG_CONFIG || {};
+  const packs = cfg.packs || {};
+  const expressCfg = cfg.expressAddon || { enabled: true, price: 9, label: "Entrega Express (< 24 hs)" };
 
   function formatTime(sec) {
     if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -8,7 +10,7 @@
     return `${m}:${s < 10 ? "0" : ""}${s}`;
   }
 
-  // --- Audio & Video Coordination (4 Samples + Video Reel) ---
+  // --- Audio & Video Coordination ---
   const heroVideo = document.getElementById("heroVideo");
   const audioPlayers = ["demo1", "demo2", "demo3", "demo4"].map((id) => ({
     id,
@@ -80,27 +82,18 @@
     });
   });
 
-  // --- App State (100% Argentina) ---
+  // --- 5-Step Page-by-Page Wizard State ---
   const state = {
     step: 1,
     occasion: "Aniversario / Pareja",
     style: "Balada acústica",
     voice: "Voz masculina",
+    packId: packs.regalo ? "regalo" : Object.keys(packs)[0] || "regalo",
+    express: false,
   };
 
   const els = {
-    priceOldDisplay: document.getElementById("priceOldDisplay"),
-    priceNowDisplay: document.getElementById("priceNowDisplay"),
-    headerCtaBtn: document.getElementById("headerCtaBtn"),
-    heroCtaBtn: document.getElementById("heroCtaBtn"),
-    mpDirectBtn: document.getElementById("mpDirectBtn"),
-    aliasBox: document.getElementById("aliasBox"),
-    aliasText: document.getElementById("aliasText"),
-    aliasAmountText: document.getElementById("aliasAmountText"),
-    copyAliasBtn: document.getElementById("copyAliasBtn"),
-    sendChatBtn: document.getElementById("sendChatBtn"),
-    checkoutStatus: document.getElementById("checkoutStatus"),
-
+    stepperCard: document.getElementById("stepperCard"),
     panes: document.querySelectorAll(".step-pane"),
     stepCounter: document.getElementById("stepCounter"),
     stepperProgress: document.getElementById("stepperProgress"),
@@ -111,51 +104,170 @@
     recipientName: document.getElementById("recipientName"),
     senderName: document.getElementById("senderName"),
     memories: document.getElementById("memories"),
-    clientEmail: document.getElementById("clientEmail"),
-    clientWhatsapp: document.getElementById("clientWhatsapp"),
     fillExampleBtn: document.getElementById("fillExampleBtn"),
 
+    packsGrid: document.getElementById("packsGrid"),
+    expressToggle: document.getElementById("expressToggle"),
+    expressPricePill: document.getElementById("expressPricePill"),
+
+    clientEmail: document.getElementById("clientEmail"),
+    clientWhatsapp: document.getElementById("clientWhatsapp"),
+
+    errStep2: document.getElementById("errStep2"),
+    errStep3: document.getElementById("errStep3"),
+    errStep5: document.getElementById("errStep5"),
+
+    finalPackBadge: document.getElementById("finalPackBadge"),
+    finalPackTitle: document.getElementById("finalPackTitle"),
+    finalTotalDisplay: document.getElementById("finalTotalDisplay"),
     prevOccasion: document.getElementById("prevOccasion"),
     prevRecipient: document.getElementById("prevRecipient"),
-    prevStyle: document.getElementById("prevStyle"),
-    prevVoice: document.getElementById("prevVoice"),
+    prevStyleVoice: document.getElementById("prevStyleVoice"),
+    prevDelivery: document.getElementById("prevDelivery"),
+
+    paypalDirectBtn: document.getElementById("paypalDirectBtn"),
+    paypalContainer: document.getElementById("paypal-button-container"),
+    checkoutStatus: document.getElementById("checkoutStatus"),
   };
 
-  const priceText = cfg.priceDisplay || "$14.750";
-
-  function applyPriceUI() {
-    if (els.priceNowDisplay) els.priceNowDisplay.textContent = priceText;
-    if (els.priceOldDisplay) {
-      els.priceOldDisplay.textContent = cfg.priceOldDisplay || "";
-      els.priceOldDisplay.style.display = cfg.priceOldDisplay ? "block" : "none";
-    }
-    if (els.headerCtaBtn) els.headerCtaBtn.textContent = `🎵 Crear mi canción · ${priceText}`;
-    if (els.heroCtaBtn) els.heroCtaBtn.textContent = `🎵 Crear mi canción — ${priceText}`;
-    if (els.mpDirectBtn) els.mpDirectBtn.textContent = `💳 Pagar con Mercado Pago (${priceText})`;
-    if (els.aliasAmountText) els.aliasAmountText.textContent = `${priceText} ARS`;
-    if (els.aliasText) els.aliasText.textContent = cfg.aliasMercadoPago || "tusong.oficial";
+  function getSelectedPack() {
+    return (
+      packs[state.packId] || {
+        id: "regalo",
+        name: "Pack Regalo",
+        price: 27,
+        delivery: "24–48 horas",
+        features: [],
+      }
+    );
   }
 
-  // --- Stepper Navigation & Preview ---
-  function syncPreview() {
+  function getTotalAmount() {
+    const pack = getSelectedPack();
+    const extra = state.express && expressCfg.enabled ? Number(expressCfg.price || 9) : 0;
+    return Number(pack.price || 27) + extra;
+  }
+
+  function clearStepErrors() {
+    [els.errStep2, els.errStep3, els.errStep5].forEach((el) => {
+      if (el) {
+        el.textContent = "";
+        el.classList.remove("show");
+      }
+    });
+  }
+
+  function showStepError(el, msg) {
+    clearStepErrors();
+    if (el) {
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+  }
+
+  // --- Render 3 Pack Cards ---
+  function renderPacks() {
+    if (!els.packsGrid) return;
+    const packList = Object.values(packs);
+    els.packsGrid.innerHTML = "";
+
+    packList.forEach((pack) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pack-card" + (pack.id === state.packId ? " active" : "") + (pack.id === "regalo" ? " is-popular" : "");
+      btn.dataset.pack = pack.id;
+
+      const badgeHtml = pack.badge ? `<span class="pack-badge">${pack.badge}</span>` : `<span class="pack-badge" style="opacity:0.7;">Estándar</span>`;
+      const featsHtml = (pack.features || []).map((f) => `<li>✓ ${f}</li>`).join("");
+
+      btn.innerHTML = `
+        ${badgeHtml}
+        <h4 class="pack-name">${pack.name}</h4>
+        <div class="pack-price">${pack.price} €</div>
+        <ul class="pack-features">${featsHtml}</ul>
+      `;
+
+      btn.addEventListener("click", () => {
+        state.packId = pack.id;
+        renderPacks();
+        syncFinalSummary();
+      });
+
+      els.packsGrid.appendChild(btn);
+    });
+
+    if (els.expressPricePill && expressCfg.price) {
+      els.expressPricePill.textContent = `+${expressCfg.price} €`;
+    }
+  }
+
+  function syncFinalSummary() {
+    const pack = getSelectedPack();
+    const total = getTotalAmount();
+
+    if (els.finalPackBadge) {
+      els.finalPackBadge.textContent = state.express ? `${pack.name} + Express (< 24 hs)` : pack.name;
+    }
+    if (els.finalPackTitle) {
+      els.finalPackTitle.textContent = state.express ? `${pack.name} ⚡ Express` : pack.name;
+    }
+    if (els.finalTotalDisplay) {
+      els.finalTotalDisplay.textContent = `${total} €`;
+    }
     if (els.prevOccasion) els.prevOccasion.textContent = state.occasion;
     if (els.prevRecipient) els.prevRecipient.textContent = els.recipientName.value.trim() || "Por definir";
-    if (els.prevStyle) els.prevStyle.textContent = state.style;
-    if (els.prevVoice) els.prevVoice.textContent = state.voice;
+    if (els.prevStyleVoice) els.prevStyleVoice.textContent = `${state.style} · ${state.voice}`;
+    if (els.prevDelivery) {
+      els.prevDelivery.textContent = state.express ? "⚡ Express (< 24 horas)" : pack.delivery || "24–48 horas";
+    }
+    if (els.paypalDirectBtn) {
+      els.paypalDirectBtn.textContent = `💳 Confirmar y Pagar ${total} € (Tarjeta / PayPal)`;
+    }
+  }
+
+  // --- Step Navigation with Step-Level Validation ---
+  function validateBeforeAdvance(currentStep, targetStep) {
+    if (targetStep <= currentStep) return true;
+    clearStepErrors();
+
+    if (targetStep >= 3 && !els.recipientName.value.trim()) {
+      showStepError(els.errStep2, "Por favor escribe para quién es la canción antes de continuar.");
+      els.recipientName.focus();
+      return false;
+    }
+
+    if (targetStep >= 4 && !els.memories.value.trim()) {
+      showStepError(els.errStep3, "Cuéntanos al menos 1 o 2 recuerdos reales para poder escribir la letra.");
+      els.memories.focus();
+      return false;
+    }
+
+    return true;
   }
 
   function goToStep(stepNum) {
-    state.step = Math.max(1, Math.min(4, Number(stepNum)));
+    const target = Math.max(1, Math.min(5, Number(stepNum)));
+    if (!validateBeforeAdvance(state.step, target)) return;
+
+    state.step = target;
     els.panes.forEach((pane) => {
       pane.classList.toggle("active", Number(pane.dataset.step) === state.step);
     });
     if (els.stepCounter) {
-      els.stepCounter.textContent = state.step === 4 ? "¡Paso 4 de 4 · Listo para enviar!" : `Paso ${state.step} de 4`;
+      els.stepCounter.textContent = state.step === 5 ? "Paso 5 de 5 · Resumen y Pago" : `Paso ${state.step} de 5`;
     }
     if (els.stepperProgress) {
-      els.stepperProgress.style.width = `${state.step * 25}%`;
+      els.stepperProgress.style.width = `${state.step * 20}%`;
     }
-    syncPreview();
+
+    syncFinalSummary();
+    if (state.step === 5) {
+      mountPayPalButtonsIfConfigured();
+    }
+
+    if (els.stepperCard) {
+      els.stepperCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }
 
   document.querySelectorAll("[data-next]").forEach((btn) => {
@@ -174,7 +286,7 @@
       if (els.occasionFeedback && btn.dataset.reply) {
         els.occasionFeedback.textContent = btn.dataset.reply;
       }
-      syncPreview();
+      syncFinalSummary();
       setTimeout(() => goToStep(2), 180);
     });
   });
@@ -184,7 +296,7 @@
       els.styleBtns.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.style = btn.dataset.value;
-      syncPreview();
+      syncFinalSummary();
     });
   });
 
@@ -193,32 +305,55 @@
       els.voiceBtns.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.voice = btn.dataset.value;
-      syncPreview();
+      syncFinalSummary();
     });
   });
 
+  if (els.expressToggle) {
+    els.expressToggle.addEventListener("change", () => {
+      state.express = Boolean(els.expressToggle.checked);
+      syncFinalSummary();
+    });
+  }
+
   [els.recipientName, els.senderName].forEach((input) => {
-    if (input) input.addEventListener("input", syncPreview);
+    if (input) input.addEventListener("input", syncFinalSummary);
   });
 
   if (els.fillExampleBtn) {
     els.fillExampleBtn.addEventListener("click", () => {
-      if (!els.recipientName.value.trim()) els.recipientName.value = "Camila (mi pareja)";
-      if (!els.senderName.value.trim()) els.senderName.value = "Damián";
+      if (!els.recipientName.value.trim()) els.recipientName.value = "Laura (mi pareja)";
+      if (!els.senderName.value.trim()) els.senderName.value = "Carlos";
       els.memories.value =
-        "Nos conocimos en Córdoba hace 5 años, le digo 'Mi vida', siempre tomamos mate en la plaza y cantamos juntos en el auto.";
-      syncPreview();
+        "Nos conocimos en Madrid bajo la lluvia hace 4 años, la llamo 'Mi pequeña', siempre cantamos en el coche rumbo a la playa y desayunamos café juntos los domingos.";
+      clearStepErrors();
+      syncFinalSummary();
     });
   }
 
-  // --- Validation & Order Serialization ---
+  // --- Order Payload & Validation ---
+  function validateFinalStep() {
+    const mail = els.clientEmail.value.trim();
+    if (!mail || !mail.includes("@") || !mail.includes(".")) {
+      showStepError(els.errStep5, "Introduce un correo electrónico válido para enviarte la canción.");
+      els.clientEmail.focus();
+      return false;
+    }
+    clearStepErrors();
+    return true;
+  }
+
   function getOrderPayload(statusTag) {
+    const pack = getSelectedPack();
+    const total = getTotalAmount();
     return {
-      status: statusTag || "DRAFT",
-      country: "AR",
-      currency: "ARS",
-      price: priceText,
-      occasion: state.occasion,
+      status: statusTag || "ES_CHECKOUT_INITIATED",
+      country: "ES",
+      currency: "EUR",
+      price: `${total} €`,
+      pack: pack.name,
+      express: state.express ? "Sí (< 24h, +9 €)" : "No (24-48h)",
+      occasion: `${state.occasion} [${pack.name}${state.express ? " + Express" : ""}]`,
       recipient: els.recipientName.value.trim(),
       sender: els.senderName.value.trim(),
       style: state.style,
@@ -230,84 +365,29 @@
     };
   }
 
-  function buildBriefText() {
-    const p = getOrderPayload();
-    const lines = [
-      `🎵 *Pedido TuSong Argentina (${p.price})*`,
-      `• *Ocasión:* ${p.occasion}`,
-      `• *Para:* ${p.recipient || "(por definir)"}`,
-    ];
-    if (p.sender) lines.push(`• *De parte de:* ${p.sender}`);
-    lines.push(`• *Estilo:* ${p.style} (${p.voice})`);
-    if (p.memories) lines.push(`• *Historia:* ${p.memories}`);
-    if (p.email) lines.push(`• *Email entrega:* ${p.email}`);
-    if (p.whatsapp) lines.push(`• *WhatsApp:* ${p.whatsapp}`);
-    return lines.join("\n");
-  }
-
-  function validateOrder() {
-    const rec = els.recipientName.value.trim();
-    const mem = els.memories.value.trim();
-    const mail = els.clientEmail.value.trim();
-
-    if (!rec) {
-      goToStep(2);
-      showStatus("Por favor indicá para quién es la canción.", true);
-      els.recipientName.focus();
-      return false;
-    }
-    if (!mem) {
-      goToStep(3);
-      showStatus("Contanos brevemente algunos recuerdos para incluir en la letra.", true);
-      els.memories.focus();
-      return false;
-    }
-    if (!mail || !mail.includes("@")) {
-      goToStep(4);
-      showStatus("Ingresá un correo electrónico válido para enviarte tu canción.", true);
-      els.clientEmail.focus();
-      return false;
-    }
-    return true;
-  }
-
   function submitOrderToWebhook(statusTag) {
     const payload = getOrderPayload(statusTag);
     try {
       localStorage.setItem("tusong_last_order", JSON.stringify(payload));
-      localStorage.setItem("tusong_last_brief", buildBriefText());
     } catch (_) {}
 
     if (!cfg.orderWebhookUrl) {
       return Promise.resolve();
     }
 
-    const isGoogleScript = cfg.orderWebhookUrl.includes("script.google.com");
+    const req = fetch(cfg.orderWebhookUrl, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8",
+      },
+      body: JSON.stringify(payload),
+    }).catch(() => {});
 
-    const req = isGoogleScript
-      ? fetch(cfg.orderWebhookUrl, {
-          method: "POST",
-          mode: "no-cors",
-          keepalive: true,
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8",
-          },
-          body: JSON.stringify(payload),
-        }).catch(() => {})
-      : fetch(cfg.orderWebhookUrl, {
-          method: "POST",
-          keepalive: true,
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-          },
-          body: JSON.stringify(payload),
-        }).catch(() => {});
-
-    // Esperar hasta 1.5s para asegurar el envío antes de redirigir a Mercado Pago
     return Promise.race([
       req,
-      new Promise((resolve) => setTimeout(resolve, 1500)),
+      new Promise((resolve) => setTimeout(resolve, 1400)),
     ]);
   }
 
@@ -323,60 +403,89 @@
     els.checkoutStatus.classList.add("show");
   }
 
-  // --- Payment Button Handler (Argentina) ---
-  if (els.mpDirectBtn) {
-    els.mpDirectBtn.addEventListener("click", async () => {
-      if (!validateOrder()) return;
+  // --- PayPal SDK (Embedded Card + PayPal) OR Direct Link ---
+  let paypalSdkLoaded = false;
 
-      const originalBtnText = els.mpDirectBtn.textContent;
-      els.mpDirectBtn.disabled = true;
-      els.mpDirectBtn.textContent = "⏳ Guardando tu historia...";
+  function mountPayPalButtonsIfConfigured() {
+    if (!cfg.paypalClientId || !els.paypalContainer || paypalSdkLoaded) return;
+
+    els.paypalDirectBtn.style.display = "none";
+    paypalSdkLoaded = true;
+
+    const script = document.createElement("script");
+    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.paypalClientId)}&currency=EUR`;
+    script.onload = () => {
+      if (!window.paypal) return;
+      window.paypal
+        .Buttons({
+          style: { layout: "vertical", shape: "pill", label: "pay" },
+          onClick: (data, actions) => {
+            if (!validateFinalStep()) return actions.reject();
+            submitOrderToWebhook("ES_PAYPAL_INITIATED");
+            return actions.resolve();
+          },
+          createOrder: (data, actions) => {
+            const pack = getSelectedPack();
+            const total = getTotalAmount().toFixed(2);
+            return actions.order.create({
+              purchase_units: [
+                {
+                  description: `TuSong - ${pack.name}${state.express ? " + Express" : ""} (${state.occasion})`,
+                  amount: { currency_code: "EUR", value: total },
+                },
+              ],
+            });
+          },
+          onApprove: (data, actions) => {
+            return actions.order.capture().then(() => {
+              submitOrderToWebhook("ES_PAID_PAYPAL");
+              window.location.href = "gracias.html";
+            });
+          },
+          onError: () => {
+            showStatus("No se pudo completar el pago con PayPal. Por favor inténtalo de nuevo.", true);
+          },
+        })
+        .render("#paypal-button-container");
+    };
+    document.body.appendChild(script);
+  }
+
+  if (els.paypalDirectBtn) {
+    els.paypalDirectBtn.addEventListener("click", async () => {
+      if (!validateFinalStep()) return;
+
+      const total = getTotalAmount();
+      const pack = getSelectedPack();
+      const origText = els.paypalDirectBtn.textContent;
+      els.paypalDirectBtn.disabled = true;
+      els.paypalDirectBtn.textContent = "⏳ Guardando tu historia...";
+
       showStatus(
-        "✓ ¡Recibimos tu historia! Te llevamos a Mercado Pago. Apenas abones, preparamos tu canción y te la enviamos en menos de 24 hs.",
+        `✓ ¡Historia registrada! Preparando pasarela segura por ${total} € (${pack.name})...`,
         false
       );
 
-      await submitOrderToWebhook("AR_MERCADOPAGO_INITIATED");
+      await submitOrderToWebhook("ES_CHECKOUT_CLICKED");
 
-      if (cfg.mercadoPagoUrl) {
-        els.mpDirectBtn.textContent = "✓ Ficha enviada · Abriendo Mercado Pago...";
-        setTimeout(() => {
-          window.location.href = cfg.mercadoPagoUrl;
-        }, 900);
+      const customUrl = cfg.checkoutUrls && cfg.checkoutUrls[String(total)];
+      if (customUrl) {
+        window.location.href = customUrl;
         return;
       }
 
-      els.mpDirectBtn.disabled = false;
-      els.mpDirectBtn.textContent = originalBtnText;
-
-      if (els.aliasBox) {
-        els.aliasBox.style.display = "block";
+      if (cfg.paypalMeUsername) {
+        window.location.href = `https://paypal.me/${cfg.paypalMeUsername}/${total}EUR`;
+        return;
       }
+
+      // Fallback when payment gateway isn't connected yet
+      els.paypalDirectBtn.disabled = false;
+      els.paypalDirectBtn.textContent = origText;
       showStatus(
-        "¡Tu historia quedó guardada! Transferí al Alias y envianos el comprobante por WhatsApp para comenzar hoy mismo.",
+        "✓ ¡Tu pedido se guardó correctamente! En breve habilitamos el cobro directo o te enviamos el enlace seguro por correo.",
         false
       );
-    });
-  }
-
-  if (els.copyAliasBtn) {
-    els.copyAliasBtn.addEventListener("click", () => {
-      const alias = cfg.aliasMercadoPago || "tusong.oficial";
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(alias).catch(() => {});
-      }
-      els.copyAliasBtn.textContent = "✓ Alias copiado";
-      setTimeout(() => {
-        els.copyAliasBtn.textContent = "📋 Copiar Alias";
-      }, 2000);
-    });
-  }
-
-  if (els.sendChatBtn) {
-    els.sendChatBtn.addEventListener("click", () => {
-      const brief = buildBriefText();
-      const waUrl = `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(brief)}`;
-      window.open(waUrl, "_blank", "noopener");
     });
   }
 
@@ -401,10 +510,9 @@
       const key = chip.dataset.q;
 
       const answers = {
-        precio: `El valor completo de tu canción personalizada es de <strong>${priceText} ARS</strong>. Abonás seguro con Mercado Pago (tarjeta, débito o transferencia).`,
-        tiempo: `Apenas se acredita el pago, la producimos y te la enviamos en <strong>menos de 24 horas</strong> en MP3 HD + letra.`,
-        entrega: `La recibís en tu email y WhatsApp lista para descargar, compartir o reproducir en cualquier parlante.`,
-        hablar: `¡Claro! Tocá el botón de abajo para abrir nuestro WhatsApp Business oficial.`,
+        packs: `Tienes 3 opciones: <strong>Pack Esencial (18 €)</strong>, <strong>Pack Regalo (27 €, con 2 versiones y tarjeta PDF)</strong> y <strong>Pack VIP con Video (48 €)</strong>.`,
+        tiempo: `La entrega estándar es de <strong>24 a 48 horas</strong>. Si tienes prisa, en el paso 4 puedes añadir <strong>Entrega Express (&lt; 24 hs) por +9 €</strong>.`,
+        entrega: `Te enviamos todo directamente a tu correo electrónico en formato MP3 HD listo para escuchar, descargar y dedicar.`,
       };
 
       const userMsg = document.createElement("div");
@@ -414,25 +522,14 @@
 
       const botMsg = document.createElement("div");
       botMsg.className = "msg-bubble msg-bot";
-      botMsg.innerHTML = answers[key] || "Escribinos y te ayudamos enseguida.";
+      botMsg.innerHTML = answers[key] || "Completa los 5 pasos arriba y al final verás tu resumen.";
       messagesBox.appendChild(botMsg);
-
-      if (key === "hablar") {
-        const linkBtn = document.createElement("a");
-        linkBtn.href = `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent("¡Hola TuSong! Tengo una consulta sobre mi canción.")}`;
-        linkBtn.target = "_blank";
-        linkBtn.rel = "noopener";
-        linkBtn.className = "btn btn-primary btn-sm";
-        linkBtn.style.marginTop = "4px";
-        linkBtn.textContent = "Abrir WhatsApp ↗";
-        messagesBox.appendChild(linkBtn);
-      }
 
       messagesBox.scrollTop = messagesBox.scrollHeight;
     });
   });
 
   // Init
-  applyPriceUI();
-  syncPreview();
+  renderPacks();
+  syncFinalSummary();
 })();

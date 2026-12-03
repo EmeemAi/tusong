@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es-AR">
+<html lang="es-ES">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>¡Pedido Confirmado! — TuSong Argentina</title>
+    <title>¡Pedido Confirmado! — TuSong España</title>
     <link rel="icon" type="image/png" href="assets/emblema.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -82,7 +82,7 @@
           <img src="assets/emblema.png" alt="Emblema TuSong" class="brand-emblem" />
           <div class="brand-text">
             <span class="brand-name"><span class="tu">Tu</span><span class="song">Song</span></span>
-            <span class="brand-sub">Canciones Personalizadas · Argentina</span>
+            <span class="brand-sub">Canciones Personalizadas · España</span>
           </div>
         </a>
       </div>
@@ -91,23 +91,21 @@
     <main class="thanks-wrap">
       <div class="thanks-card">
         <div class="thanks-icon" aria-hidden="true">✓</div>
-        <h1 class="thanks-title" id="thanksTitle">¡Tu pedido fue confirmado!</h1>
+        <h1 class="thanks-title" id="thanksTitle">¡Tu pedido ha sido confirmado!</h1>
         <p class="thanks-lead" id="thanksLead">
-          Recibimos tu pago y los detalles de tu historia. Ya estamos trabajando en tu canción personalizada; te la enviaremos terminada en <strong>menos de 24 horas</strong> a tu correo electrónico y WhatsApp.
+          Hemos recibido tu pago y los detalles de tu historia. Ya estamos preparando tu canción personalizada; la recibirás directamente en tu correo electrónico.
         </p>
 
         <div class="order-recap" id="orderRecap" style="display:none;">
           <p><strong>🎵 Canción para:</strong> <span id="recapRecipient"></span></p>
-          <p><strong>✨ Ocasión:</strong> <span id="recapOccasion"></span></p>
+          <p><strong>📦 Pack elegido:</strong> <span id="recapPack"></span></p>
+          <p><strong>⚡ Entrega Express:</strong> <span id="recapExpress"></span></p>
           <p><strong>🎸 Estilo:</strong> <span id="recapStyle"></span></p>
           <p><strong>📩 Envío a:</strong> <span id="recapEmail"></span></p>
         </div>
 
         <div class="thanks-actions">
-          <a href="#" id="thanksWaBtn" class="btn btn-primary btn-lg" target="_blank" rel="noopener">
-            💬 Avisar por WhatsApp / Sumar algún detalle
-          </a>
-          <a href="index.html" class="btn btn-outline btn-sm">
+          <a href="index.html" class="btn btn-primary btn-lg">
             ← Volver al inicio
           </a>
         </div>
@@ -116,18 +114,13 @@
 
     <footer class="site-footer">
       <div class="container footer-wrap">
-        <span>© 2026 TuSong Argentina</span>
-        <span>Entrega digital en 24 hs</span>
+        <span>© 2026 TuSong España</span>
+        <span>Entrega digital por correo</span>
       </div>
     </footer>
 
-    <script src="config.js"></script>
     <script>
       (function () {
-        const cfg = window.TUSONG_CONFIG || {};
-        const waNum = cfg.whatsappNumber || "5491178130971";
-        let waMsg = "¡Hola TuSong! Acabo de abonar mi canción personalizada por Mercado Pago y quería confirmar mi pedido 🎵";
-
         try {
           const raw = localStorage.getItem("tusong_last_order");
           if (raw) {
@@ -135,18 +128,16 @@
             if (p && (p.recipient || p.email)) {
               document.getElementById("orderRecap").style.display = "block";
               document.getElementById("recapRecipient").textContent = p.recipient || "Especial";
-              document.getElementById("recapOccasion").textContent = p.occasion || "-";
+              document.getElementById("recapPack").textContent = `${p.pack || "Pack"} (${p.price || ""})`;
+              document.getElementById("recapExpress").textContent = p.express || "No (24-48h)";
               document.getElementById("recapStyle").textContent = `${p.style || "-"} (${p.voice || ""})`;
               document.getElementById("recapEmail").textContent = p.email || "tu correo";
               if (p.recipient) {
-                document.getElementById("thanksTitle").textContent = `¡Gracias! Tu canción para ${p.recipient} está en marcha`;
-                waMsg = `¡Hola TuSong! Ya aboné por Mercado Pago la canción para ${p.recipient} (${p.email || ""}). 🎵`;
+                document.getElementById("thanksTitle").textContent = `¡Gracias! La canción para ${p.recipient} está en marcha`;
               }
             }
           }
         } catch (_) {}
-
-        document.getElementById("thanksWaBtn").href = `https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`;
       })();
     </script>
   </body>
