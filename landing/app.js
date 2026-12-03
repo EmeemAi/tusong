@@ -429,12 +429,15 @@
     if (!cfg.paypalClientId || !els.paypalContainer || paypalSdkLoaded) return;
 
     els.paypalDirectBtn.style.display = "none";
+    els.paypalContainer.innerHTML =
+      '<p style="text-align:center;font-size:0.84rem;color:#564a6c;margin:0.5rem 0;">Cargando pago seguro con Tarjeta y PayPal...</p>';
     paypalSdkLoaded = true;
 
     const script = document.createElement("script");
-    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.paypalClientId)}&currency=EUR`;
+    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.paypalClientId)}&currency=EUR&intent=capture`;
     script.onload = () => {
       if (!window.paypal) return;
+      els.paypalContainer.innerHTML = "";
       window.paypal
         .Buttons({
           style: { layout: "vertical", shape: "pill", label: "pay" },

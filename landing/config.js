@@ -58,7 +58,7 @@ window.TUSONG_CONFIG = {
 
   // --- Pasarela de Pago Internacional (España / Europa) ---
   // Opción 1 (Recomendada): Client ID de PayPal Empresas (habilita Tarjeta Visa/Mastercard + PayPal + Apple Pay embebidos)
-  paypalClientId: "",
+  paypalClientId: "BAAxTvhNawFYU8buIerg2kbSs2Ai6TC_Prp3IxUS0hLxu7d8I3VXKHD7Cs2EX_T4v4dl1vX6dyb0BgHz8g",
 
   // Opción 2: Usuario de PayPal.me (ej. "tusonges" -> genera https://paypal.me/tusonges/27EUR)
   paypalMeUsername: "",
