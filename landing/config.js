@@ -60,7 +60,10 @@ window.TUSONG_CONFIG = {
   // Opción 1 (Recomendada): Client ID de PayPal Empresas (habilita Tarjeta Visa/Mastercard + PayPal + Apple Pay embebidos)
   paypalClientId: "BAAxTvhNawFYU8buIerg2kbSs2Ai6TC_Prp3IxUS0hLxu7d8I3VXKHD7Cs2EX_T4v4dl1vX6dyb0BgHz8g",
 
-  // Opción 2: Usuario de PayPal.me (ej. "tusonges" -> genera https://paypal.me/tusonges/27EUR)
+  // Opción 2: Gumroad Overlay (habilita Apple Pay + Google Pay en 1 clic encima de la web)
+  gumroadUrl: "https://dariodelreal.gumroad.com/l/awspvs",
+
+  // Opción 3: Usuario de PayPal.me (ej. "tusonges" -> genera https://paypal.me/tusonges/27EUR)
   paypalMeUsername: "",
 
   // Opción 3: Links externos por total o checkout (ej. Gumroad / Stripe / PayPal Payment Links)

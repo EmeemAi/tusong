@@ -201,6 +201,40 @@ textarea {
   background: rgba(255, 255, 255, 0.2);
 }
 
+.btn-apple-google {
+  background: #000000;
+  color: var(--white);
+  width: 100%;
+  font-weight: 700;
+  margin-bottom: 0.65rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.btn-apple-google:hover {
+  background: #1f1f1f;
+  transform: translateY(-1px);
+}
+
+.pay-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.55rem 0 0.7rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.pay-divider::before,
+.pay-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
 .btn-sm {
   padding: 0.52rem 1rem;
   font-size: 0.84rem;
