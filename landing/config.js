@@ -57,13 +57,10 @@ window.TUSONG_CONFIG = {
   },
 
   // --- Pasarela de Pago Internacional (España / Europa) ---
-  // Opción 1 (Recomendada): Client ID de PayPal Empresas (habilita Tarjeta Visa/Mastercard + PayPal + Apple Pay embebidos)
+  // Opción 1 (Activa): Client ID de PayPal Empresas (habilita Tarjeta Visa/Mastercard + PayPal embebidos)
   paypalClientId: "BAAxTvhNawFYU8buIerg2kbSs2Ai6TC_Prp3IxUS0hLxu7d8I3VXKHD7Cs2EX_T4v4dl1vX6dyb0BgHz8g",
 
-  // Opción 2: Gumroad Overlay (habilita Apple Pay + Google Pay en 1 clic encima de la web)
-  gumroadUrl: "https://dariodelreal.gumroad.com/l/awspvs",
-
-  // Opción 3: Usuario de PayPal.me (ej. "tusonges" -> genera https://paypal.me/tusonges/27EUR)
+  // Opción 2 (Opcional): Usuario de PayPal.me
   paypalMeUsername: "",
 
   // Opción 3: Links externos por total o checkout (ej. Gumroad / Stripe / PayPal Payment Links)

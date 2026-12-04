@@ -150,9 +150,6 @@
 
     paypalDirectBtn: document.getElementById("paypalDirectBtn"),
     paypalContainer: document.getElementById("paypal-button-container"),
-    gumroadPayBtn: document.getElementById("gumroadPayBtn"),
-    gumroadHiddenLink: document.getElementById("gumroadHiddenLink"),
-    payDivider: document.getElementById("payDivider"),
     sendChatBtn: document.getElementById("sendChatBtn"),
     checkoutStatus: document.getElementById("checkoutStatus"),
   };
@@ -249,9 +246,6 @@
     }
     if (els.paypalDirectBtn) {
       els.paypalDirectBtn.textContent = `💳 Confirmar y Pagar ${total} € (Tarjeta / PayPal)`;
-    }
-    if (els.gumroadPayBtn && cfg.gumroadUrl) {
-      els.gumroadPayBtn.textContent = ` Pago rápido · Apple Pay / Google Pay (${total} €)`;
     }
   }
 
@@ -525,7 +519,7 @@
     });
   }
 
-    if (els.sendChatBtn) {
+  if (els.sendChatBtn) {
     els.sendChatBtn.addEventListener("click", () => {
       const pack = getSelectedPack();
       const total = getTotalAmount();
@@ -539,32 +533,6 @@
       if (story) lines.push(`• Detalles: ${story}`);
       const waNum = cfg.whatsappNumber || "5491178130971";
       window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
-    });
-  }
-
-  // --- Gumroad Overlay (Apple Pay / Google Pay 1-Click) — Sends order ONLY on sale ---
-  if (cfg.gumroadUrl && els.gumroadPayBtn && els.gumroadHiddenLink) {
-    els.gumroadPayBtn.style.display = "inline-flex";
-    if (els.payDivider) els.payDivider.style.display = "flex";
-
-    els.gumroadPayBtn.addEventListener("click", () => {
-      if (!validateFinalStep()) return;
-      const mail = encodeURIComponent(els.clientEmail.value.trim());
-      const base = cfg.gumroadUrl;
-      const sep = base.includes("?") ? "&" : "?";
-      els.gumroadHiddenLink.href = `${base}${sep}wanted=true&email=${mail}`;
-      els.gumroadHiddenLink.click();
-    });
-
-    window.addEventListener("message", async (event) => {
-      if (!event.origin || !event.origin.includes("gumroad.com")) return;
-      const data = event.data;
-      if (data && (data.post_message_name === "sale" || data.type === "sale")) {
-        const saleId = data.sale_id || data.id || "";
-        showStatus("✓ ¡Pago confirmado con éxito! Registrando tu pedido...", false);
-        await submitOrderToWebhook(`PAGADO_GUMROAD (${saleId})`, saleId);
-        window.location.href = "gracias.html";
-      }
     });
   }
 
